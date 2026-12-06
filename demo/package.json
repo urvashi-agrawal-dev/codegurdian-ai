@@ -1,0 +1,12 @@
+{
+  "name": "codeguardian-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sample project with deliberate bugs for demonstrating CodeGuardian AI",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.3"
+  }
+}
