@@ -1,0 +1,338 @@
+{
+  "name": "codeguardian-ai-extension",
+  "displayName": "CodeGuardian AI",
+  "description": "Context-aware AI code review and debugging assistant: explains, fixes and writes tests for JavaScript/TypeScript errors",
+  "version": "0.1.0",
+  "publisher": "codeguardian-dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/urvashi-agrawal-dev/codegurdian-ai.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Linters",
+    "Testing",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "ai",
+    "debugging",
+    "code review",
+    "testing",
+    "assistant"
+  ],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact",
+    "onView:codeguardian.panel"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeguardian.analyzeCurrentFile",
+        "title": "Analyze Current File",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.analyzeSelection",
+        "title": "Analyze Selection",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.explainIssue",
+        "title": "Explain Issue with AI",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.fixWithAI",
+        "title": "Fix Issue with AI (review before applying)",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.generateTests",
+        "title": "Generate Tests with AI",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.generateDocs",
+        "title": "Generate Documentation Comment with AI",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.openPanel",
+        "title": "Open CodeGuardian",
+        "category": "CodeGuardian",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "codeguardian.analyzeWorkspace",
+        "title": "Analyze Workspace",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.setApiKey",
+        "title": "Set AI API Key",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.clearApiKey",
+        "title": "Remove Stored AI API Key",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.selectProvider",
+        "title": "Choose AI Provider",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.testConnection",
+        "title": "Test AI Connection",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.saveGeneratedTests",
+        "title": "Save Generated Tests\u2026",
+        "category": "CodeGuardian"
+      },
+      {
+        "command": "codeguardian.showSessionSummary",
+        "title": "Show Session Summary",
+        "category": "CodeGuardian"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "codeguardian.analyzeCurrentFile",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@1"
+        },
+        {
+          "command": "codeguardian.generateTests",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "codeguardian.analyzeSelection",
+          "when": "editorHasSelection && resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@1"
+        },
+        {
+          "command": "codeguardian.explainIssue",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@2"
+        },
+        {
+          "command": "codeguardian.fixWithAI",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@3"
+        },
+        {
+          "command": "codeguardian.generateTests",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@4"
+        },
+        {
+          "command": "codeguardian.generateDocs",
+          "when": "resourceExtname =~ /\\.(js|ts|jsx|tsx)$/",
+          "group": "codeguardian@5"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeguardian.analyzeSelection",
+          "when": "editorHasSelection && resourceExtname =~ /\\.(js|ts|jsx|tsx)$/"
+        },
+        {
+          "command": "codeguardian.saveGeneratedTests",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "codeguardian.selectProvider",
+          "when": "view == codeguardian.panel",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeguardian.setApiKey",
+          "when": "view == codeguardian.panel",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "views": {
+      "codeguardian": [
+        {
+          "type": "webview",
+          "id": "codeguardian.panel",
+          "name": "Assistant"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeguardian",
+          "title": "CodeGuardian AI",
+          "icon": "media/shield.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeGuardian AI",
+      "properties": {
+        "codeguardian.ai.provider": {
+          "type": "string",
+          "default": "groq",
+          "enum": [
+            "groq",
+            "openai",
+            "gemini",
+            "openrouter",
+            "anthropic",
+            "ollama",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "Groq (free tier available, OpenAI-compatible)",
+            "OpenAI",
+            "Google Gemini via its OpenAI-compatible endpoint (free tier available)",
+            "OpenRouter",
+            "Anthropic Claude",
+            "Ollama running locally (no API key)",
+            "Any other OpenAI-compatible endpoint (set baseUrl and model)"
+          ],
+          "description": "AI provider used for Explain, Fix and Generate Tests. The API key is NOT a setting: run 'CodeGuardian: Set AI API Key' or use an environment variable.",
+          "order": 1
+        },
+        "codeguardian.ai.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model name. Leave empty to use the provider's default model.",
+          "order": 2
+        },
+        "codeguardian.ai.baseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Override the provider's API base URL (required for 'custom').",
+          "order": 3
+        },
+        "codeguardian.ai.timeoutSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 5,
+          "maximum": 600,
+          "description": "Seconds to wait for an AI response.",
+          "order": 3.1
+        },
+        "codeguardian.ai.maxRetries": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Retries after rate limits (HTTP 429), timeouts and server errors.",
+          "order": 3.2
+        },
+        "codeguardian.tests.framework": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "vitest",
+            "jest",
+            "mocha",
+            "node:test"
+          ],
+          "description": "Test framework for generated tests. 'auto' reads the nearest package.json.",
+          "order": 3.3
+        },
+        "codeguardian.analysis.enableRealTimeDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable real-time code analysis and diagnostics",
+          "order": 4
+        },
+        "codeguardian.analysis.eslint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable ESLint analysis",
+          "order": 4.1
+        },
+        "codeguardian.analysis.typescript.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable TypeScript compiler analysis",
+          "order": 4.2
+        },
+        "codeguardian.analysis.debounceMs": {
+          "type": "number",
+          "default": 1000,
+          "description": "Debounce delay for real-time analysis (milliseconds)",
+          "order": 4.3
+        },
+        "codeguardian.analysis.onSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run analysis when files are saved",
+          "order": 4.4
+        },
+        "codeguardian.analysis.maxFilesAnalyzed": {
+          "type": "number",
+          "default": 100,
+          "description": "Maximum number of files to analyze in workspace analysis",
+          "order": 5
+        },
+        "codeguardian.privacy.allowRepositoryContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Send import lines and the enclosing function to the AI along with the code around the error.",
+          "order": 6
+        },
+        "codeguardian.debug.enableLogging": {
+          "type": "boolean",
+          "default": false,
+          "description": "Write debug logs to the 'CodeGuardian AI' output channel.",
+          "order": 9
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ../shared && tsc -p ./",
+    "build": "npm run compile",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "node scripts/package-vsix.js"
+  },
+  "devDependencies": {
+    "@types/eslint": "^8.56.12",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^6.4.1",
+    "@vscode/test-electron": "^2.3.4",
+    "@vscode/vsce": "^2.19.0",
+    "vite": "^8.3.3",
+    "vitest": "^5.0.3"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@codeguardian/shared": "file:../shared",
+    "eslint": "^8.57.1",
+    "typescript": "^5.1.6",
+    "@typescript-eslint/parser": "^6.4.1"
+  },
+  "license": "MIT"
+}

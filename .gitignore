@@ -1,0 +1,10 @@
+node_modules/
+extension/out/
+shared/dist/
+*.vsix
+.vscode-test/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
